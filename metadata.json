@@ -1,0 +1,8 @@
+{
+  "name": "Remix Rental Memo",
+  "description": "Digital vehicle rental agreement memorandum manager for cars, MPVs, vans, and motorbikes with bilingual Malay/English terms, fee calculator, and e-signatures.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

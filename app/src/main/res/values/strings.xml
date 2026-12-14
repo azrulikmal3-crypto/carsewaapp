@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">Rental Memo</string>
+    <string name="memo_title">MEMORANDUM FOR RENTAL AGREEMENT</string>
+    <string name="memo_subtitle">CAR, MPV, VAN, MOTORBIKE OR VEHICLE</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="sign_in_headline">Vehicle Rental Agreement Ledger</string>
+    <string name="sign_in_description">Create, sign, calculate, and print bilingual Malaysian vehicle rental memorandums synced securely to your account.</string>
+    <string name="sign_out">Sign out</string>
+    <string name="new_agreement">New Memo</string>
+    <string name="edit_agreement">Edit Memo</string>
+    <string name="terms_guide_title">Syarat-syarat / Terms &amp; Conditions</string>
+    <string name="empty_title">No rental memorandums yet</string>
+    <string name="empty_subtitle">Tap New Memo below to issue your first bilingual vehicle rental agreement with digital signatures.</string>
+    <string name="search_placeholder">Search No., Hirer, Reg. No., I/C…</string>
+    <string name="print_pdf">Print / Save PDF</string>
+    <string name="share_summary">Share</string>
+    <string name="complete_return">Complete Return</string>
+    <string name="void_agreement">Void Memo</string>
+    <string name="delete_agreement">Delete</string>
+    <string name="save_agreement">Save Memorandum</string>
+    <string name="hirer_signature_label">Tandatangan Penyewa / Signature of Hirer</string>
+    <string name="authorised_signature_label">Authorised Signature</string>
+    <string name="terms_acknowledge_text">Saya difahamkan dan setujui semua lapan (syarat-syarat) tertulis di atas borang ini / I acknowledge and agree all eight (terms &amp; conditions) written above.</string>
+</resources>

@@ -1,0 +1,137 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidAgreement(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.serialNumber is string && data.serialNumber.size() >= 1 && data.serialNumber.size() <= 40 &&
+             data.status in ['ACTIVE', 'RETURNED', 'VOID'] &&
+             data.hirerName is string && data.hirerName.size() >= 1 && data.hirerName.size() <= 120 &&
+             data.hirerAddress is string && data.hirerAddress.size() <= 300 &&
+             data.icOrPassportNo is string && data.icOrPassportNo.size() >= 1 && data.icOrPassportNo.size() <= 60 &&
+             data.telephoneNo is string && data.telephoneNo.size() >= 1 && data.telephoneNo.size() <= 40 &&
+             data.drivingLicenseNo is string && data.drivingLicenseNo.size() <= 60 &&
+             data.licenseClass is string && data.licenseClass.size() <= 30 &&
+             data.hotelName is string && data.hotelName.size() <= 120 &&
+             data.roomNo is string && data.roomNo.size() <= 40 &&
+             data.yearText is string && data.yearText.size() >= 2 && data.yearText.size() <= 10 &&
+             data.takenDate is string && data.takenDate.size() >= 1 && data.takenDate.size() <= 40 &&
+             data.takenTime is string && data.takenTime.size() <= 20 &&
+             data.returnDate is string && data.returnDate.size() <= 40 &&
+             data.returnTime is string && data.returnTime.size() <= 20 &&
+             data.days is int && data.days >= 0 && data.days <= 3650 &&
+             data.vehicleCategory in ['CAR', 'MPV', 'VAN', 'MOTORBIKE', 'VEHICLE'] &&
+             data.vehicleModel is string && data.vehicleModel.size() <= 100 &&
+             data.registrationNo is string && data.registrationNo.size() >= 1 && data.registrationNo.size() <= 30 &&
+             data.dailyRateRm is number && data.dailyRateRm >= 0 && data.dailyRateRm <= 1000000 &&
+             data.depositRm is number && data.depositRm >= 0 && data.depositRm <= 1000000 &&
+             data.totalRm is number && data.totalRm >= 0 && data.totalRm <= 10000000 &&
+             data.lateHours is int && data.lateHours >= 0 && data.lateHours <= 10000 &&
+             data.lateFeeRm is number && data.lateFeeRm >= 0 && data.lateFeeRm <= 1000000 &&
+             data.notes is string && data.notes.size() <= 1000 &&
+             data.termsAccepted is bool &&
+             data.hirerSignature is string && data.hirerSignature.size() <= 30000 &&
+             data.authorisedSignature is string && data.authorisedSignature.size() <= 30000 &&
+             data.authorisedName is string && data.authorisedName.size() <= 120 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/agreements/{agreementId} {
+      allow get: if isOwner(userId) && isValidId(agreementId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(agreementId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().status == 'ACTIVE' &&
+                       incoming().keys().hasAll([
+                         'userId', 'serialNumber', 'status',
+                         'hirerName', 'hirerAddress', 'icOrPassportNo', 'telephoneNo',
+                         'drivingLicenseNo', 'licenseClass', 'hotelName', 'roomNo',
+                         'yearText', 'takenDate', 'takenTime', 'returnDate', 'returnTime', 'days',
+                         'vehicleCategory', 'vehicleModel', 'registrationNo',
+                         'dailyRateRm', 'depositRm', 'totalRm', 'lateHours', 'lateFeeRm',
+                         'notes', 'termsAccepted', 'hirerSignature', 'authorisedSignature',
+                         'authorisedName', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'serialNumber', 'status',
+                         'hirerName', 'hirerAddress', 'icOrPassportNo', 'telephoneNo',
+                         'drivingLicenseNo', 'licenseClass', 'hotelName', 'roomNo',
+                         'yearText', 'takenDate', 'takenTime', 'returnDate', 'returnTime', 'days',
+                         'vehicleCategory', 'vehicleModel', 'registrationNo',
+                         'dailyRateRm', 'depositRm', 'totalRm', 'lateHours', 'lateFeeRm',
+                         'notes', 'termsAccepted', 'hirerSignature', 'authorisedSignature',
+                         'authorisedName', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidAgreement(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidAgreement(incoming()) &&
+                       request.auth.uid == userId &&
+                       isValidId(agreementId) &&
+                       existing().status == 'ACTIVE' &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         // Action 1: Edit active agreement fields
+                         (
+                           incoming().status == 'ACTIVE' &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'serialNumber',
+                             'hirerName', 'hirerAddress', 'icOrPassportNo', 'telephoneNo',
+                             'drivingLicenseNo', 'licenseClass', 'hotelName', 'roomNo',
+                             'yearText', 'takenDate', 'takenTime', 'returnDate', 'returnTime', 'days',
+                             'vehicleCategory', 'vehicleModel', 'registrationNo',
+                             'dailyRateRm', 'depositRm', 'totalRm', 'lateHours', 'lateFeeRm',
+                             'notes', 'termsAccepted', 'hirerSignature', 'authorisedSignature',
+                             'authorisedName', 'updatedAt'
+                           ])
+                         ) ||
+                         // Action 2: Complete vehicle return (terminal transition)
+                         (
+                           incoming().status == 'RETURNED' &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'status', 'returnDate', 'returnTime', 'days',
+                             'lateHours', 'lateFeeRm', 'totalRm', 'notes',
+                             'hirerSignature', 'authorisedSignature', 'authorisedName', 'updatedAt'
+                           ])
+                         ) ||
+                         // Action 3: Void agreement (terminal transition)
+                         (
+                           incoming().status == 'VOID' &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'status', 'notes', 'updatedAt'
+                           ])
+                         )
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(agreementId);
+    }
+  }
+}

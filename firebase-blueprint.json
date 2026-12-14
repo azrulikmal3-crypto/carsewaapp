@@ -1,0 +1,183 @@
+{
+  "entities": {
+    "RentalAgreement": {
+      "title": "RentalAgreement",
+      "description": "Bilingual Malaysian vehicle rental agreement memorandum with hirer details, vehicle pricing, 8 terms acknowledgement, and dual vector signatures.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the operator/owner."
+        },
+        "serialNumber": {
+          "type": "string",
+          "description": "Memorandum serial number (e.g., 23986)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ACTIVE", "RETURNED", "VOID"],
+          "description": "Current agreement lifecycle status. RETURNED and VOID are terminal."
+        },
+        "hirerName": {
+          "type": "string",
+          "description": "Name / Nama of the hirer."
+        },
+        "hirerAddress": {
+          "type": "string",
+          "description": "Address / Alamat of the hirer."
+        },
+        "icOrPassportNo": {
+          "type": "string",
+          "description": "I/C or Passport No. / No. KP."
+        },
+        "telephoneNo": {
+          "type": "string",
+          "description": "Telephone No. / No. Telefon."
+        },
+        "drivingLicenseNo": {
+          "type": "string",
+          "description": "Driving License No. / No. Lesen."
+        },
+        "licenseClass": {
+          "type": "string",
+          "description": "Driving License Class / Kelas."
+        },
+        "hotelName": {
+          "type": "string",
+          "description": "Hotel / Penginapan."
+        },
+        "roomNo": {
+          "type": "string",
+          "description": "Room No. / No. Bilik."
+        },
+        "yearText": {
+          "type": "string",
+          "description": "Year / Tahun."
+        },
+        "takenDate": {
+          "type": "string",
+          "description": "Taken / Ambil date."
+        },
+        "takenTime": {
+          "type": "string",
+          "description": "Taken / Ambil time."
+        },
+        "returnDate": {
+          "type": "string",
+          "description": "Return / Kembali date."
+        },
+        "returnTime": {
+          "type": "string",
+          "description": "Return / Kembali time."
+        },
+        "days": {
+          "type": "integer",
+          "description": "Number of rental days / Hari."
+        },
+        "vehicleCategory": {
+          "type": "string",
+          "enum": ["CAR", "MPV", "VAN", "MOTORBIKE", "VEHICLE"],
+          "description": "Vehicle category determining excess and late fee rates."
+        },
+        "vehicleModel": {
+          "type": "string",
+          "description": "Type / Model of Vehicle / Jenis Kenderaan."
+        },
+        "registrationNo": {
+          "type": "string",
+          "description": "Vehicle Registration Plate No. / No. Kereta."
+        },
+        "dailyRateRm": {
+          "type": "number",
+          "description": "Daily rental rate in RM."
+        },
+        "depositRm": {
+          "type": "number",
+          "description": "Deposit / Cagaran in RM."
+        },
+        "totalRm": {
+          "type": "number",
+          "description": "Total rental charge / Jumlah in RM."
+        },
+        "lateHours": {
+          "type": "integer",
+          "description": "Late return hours recorded at checkout."
+        },
+        "lateFeeRm": {
+          "type": "number",
+          "description": "Late return surcharge in RM per Clause 6."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Notes / Nota."
+        },
+        "termsAccepted": {
+          "type": "boolean",
+          "description": "Acknowledgement of all 8 bilingual Syarat-syarat / Terms & Conditions."
+        },
+        "hirerSignature": {
+          "type": "string",
+          "description": "Serialized normalized vector strokes for Tandatangan Penyewa / Signature of Hirer."
+        },
+        "authorisedSignature": {
+          "type": "string",
+          "description": "Serialized normalized vector strokes for Authorised Signature."
+        },
+        "authorisedName": {
+          "type": "string",
+          "description": "Authorised staff/owner name."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "serialNumber",
+        "status",
+        "hirerName",
+        "hirerAddress",
+        "icOrPassportNo",
+        "telephoneNo",
+        "drivingLicenseNo",
+        "licenseClass",
+        "hotelName",
+        "roomNo",
+        "yearText",
+        "takenDate",
+        "takenTime",
+        "returnDate",
+        "returnTime",
+        "days",
+        "vehicleCategory",
+        "vehicleModel",
+        "registrationNo",
+        "dailyRateRm",
+        "depositRm",
+        "totalRm",
+        "lateHours",
+        "lateFeeRm",
+        "notes",
+        "termsAccepted",
+        "hirerSignature",
+        "authorisedSignature",
+        "authorisedName",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/agreements/{agreementId}": {
+      "schema": { "$ref": "#/entities/RentalAgreement" },
+      "description": "User-scoped rental agreement memorandums isolated per authenticated operator UID."
+    }
+  }
+}
